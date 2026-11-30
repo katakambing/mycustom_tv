@@ -5,24 +5,14 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <!-- Bluetooth on Cue: headphones and controllers connecting. Android 12+ asks the user first. -->
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- In-app updates from GitHub releases. -->
-    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <!-- Uninstall an app from its hold menu. -->
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
-    <!-- Lets us read every app's Watch Next entries (same permission Projectivy uses). -->
+    <!-- Lets us read every app's Watch Next entries. -->
     <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
     <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
     <!-- Folder wallpapers: asked for only when someone picks "Choose a folder on this TV". -->
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <!-- Granted once over adb (pm grant dev.plume android.permission.WRITE_SECURE_SETTINGS) so the app can
-         re-enable its Home service: Android drops it from the enabled list whenever the app is force-stopped. -->
-    <uses-permission
-        android:name="android.permission.WRITE_SECURE_SETTINGS"
-        tools:ignore="ProtectedPermissions" />
-
-    <!-- Cue's "Alerts over apps": a small peek over other apps, never focusable. Off until the user turns it on. -->
-    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
 
     <uses-feature android:name="android.software.leanback" android:required="true" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
@@ -67,7 +57,7 @@
     </queries>
 
     <application
-        android:label="Plume"
+        android:label="Noraini Lounge"
         android:banner="@drawable/banner"
         android:icon="@drawable/ic_launcher"
         android:usesCleartextTraffic="true"
@@ -150,30 +140,5 @@
         <receiver
             android:name=".IslandAlarm"
             android:exported="false" />
-
-        <!-- Notification access: Cue reads what other apps play, and their alerts. -->
-        <service
-            android:name=".MediaListener"
-            android:exported="true"
-            android:label="Plume"
-            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
-            <intent-filter>
-                <action android:name="android.service.notification.NotificationListenerService" />
-            </intent-filter>
-        </service>
-
-        <!-- Google TV's launcher must stay enabled; this service replaces it on screen whenever it shows. -->
-        <service
-            android:name=".HomeOverride"
-            android:exported="false"
-            android:label="@string/home_service_label"
-            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
-            <intent-filter>
-                <action android:name="android.accessibilityservice.AccessibilityService" />
-            </intent-filter>
-            <meta-data
-                android:name="android.accessibilityservice"
-                android:resource="@xml/home_override" />
-        </service>
     </application>
 </manifest>

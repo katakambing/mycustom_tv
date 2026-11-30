@@ -121,7 +121,7 @@ import java.util.concurrent.Executors
 import org.json.JSONObject
 
 /** Light/dark from the launcher's theme setting; shared with the Gallery screensaver. Wallpaper: dark on a dark picture. */
-internal fun prefersDark(prefs: SharedPreferences) = when (prefs.getString("theme", "light")) {
+internal fun prefersDark(prefs: SharedPreferences) = when (prefs.getString("theme", "dark")) {
     "dark" -> true
     "wallpaper" -> prefs.getInt("glass_hue", GLASS_GREY).let { (it shr 16 and 0xFF) * 299 + (it shr 8 and 0xFF) * 587 + (it and 0xFF) * 114 } < 128_000
     "auto" -> autoDark(sunPlace(prefs), System.currentTimeMillis(), Calendar.getInstance().get(Calendar.HOUR_OF_DAY))
@@ -290,7 +290,7 @@ internal fun isBannerStyle(style: String) = style.startsWith("banner")
 
 /** The style a stored choice means. Before styles, Colour was an on/off setting ([oldColour]): it decides until a style is picked. */
 internal fun iconStyleOf(stored: String?, oldColour: Boolean) =
-    stored?.takeIf { it in ICON_STYLE_KEYS } ?: if (oldColour) "colour" else "mono"
+    stored?.takeIf { it in ICON_STYLE_KEYS } ?: "colour"
 
 /** Allowed to start an activity from the background because the Home button service is bound. */
 class Updated : BroadcastReceiver() {
@@ -468,10 +468,11 @@ class MainActivity : Activity() {
         allApps = findViewById(R.id.allApps)
         allAppsGrid = findViewById(R.id.allAppsGrid)
         wifi = findViewById(R.id.wifi)
-        // A new install starts with the light theme and Frosted glass.
+        // A new install starts with the dark theme, Clear glass, full-colour icons, and the bundled 4K wallpaper.
         val info = packageManager.getPackageInfo(packageName, 0)
         if (info.firstInstallTime == info.lastUpdateTime && !prefs.contains("wp_light") && !prefs.contains("wp_dark"))
-            prefs.edit().putString("theme", "light").putString("glass_style", GlassStyle.FROSTED.key).apply()
+            prefs.edit().putString("theme", "dark").putString("glass_style", GlassStyle.CLEAR.key).putString("icon_style", "colour")
+                .putString("wp_dark", "res:Noraini Lounge").putString("wp_light", "res:Noraini Lounge").apply()
         prefs.edit().apply {
             for (key in listOf("wp_light", "wp_dark")) {
                 val saved = prefs.getString(key, null)
@@ -482,7 +483,7 @@ class MainActivity : Activity() {
         if (!prefs.getBoolean("wp_shared", false)) {
             val wasDark = wantDark()
             val choice = prefs.getString(if (wasDark) "wp_dark" else "wp_light", null)
-                ?: Bing.CHOICE
+                ?: "res:Noraini Lounge"
             val photo = prefs.getLong(if (wasDark) "wp_photo_dark" else "wp_photo_light", -1)
             val at = prefs.getLong(if (wasDark) "wp_photo_at_dark" else "wp_photo_at_light", System.currentTimeMillis())
             prefs.edit().putString("wp_light", choice).putString("wp_dark", choice)
@@ -1323,7 +1324,7 @@ class MainActivity : Activity() {
     private fun plainWallpaper(forDark: Boolean) = if (forDark) "plain:Pure black" else "plain:Soft white"
 
     private fun currentWallpaper(forDark: Boolean = dark) =
-        prefs.getString(if (forDark) "wp_dark" else "wp_light", null)?.let { movedWallpaper(it) } ?: Bing.CHOICE
+        prefs.getString(if (forDark) "wp_dark" else "wp_light", null)?.let { movedWallpaper(it) } ?: "res:Noraini Lounge"
 
     /** Keep installed pack photos; only unavailable legacy choices fall back to a plain colour. */
     private fun movedWallpaper(choice: String): String {
@@ -1724,6 +1725,7 @@ class MainActivity : Activity() {
     private fun decodeWallpaper(choice: String, allowUhd: Boolean = false): Bitmap? {
         if (choice.startsWith("plain:")) return null
         return when {
+            choice == "res:Noraini Lounge" -> fitWallpaper(allowUhd) { resources.openRawResource(R.raw.noraini_wallpaper) }
             choice == Bing.CHOICE -> fitWallpaper(allowUhd) { Bing.file(this).inputStream() }
             choice == ShowsWall.CHOICE -> {
                 ShowsWall.migrate(this)
@@ -1918,7 +1920,7 @@ class MainActivity : Activity() {
         var active = true
         val current = currentWallpaper(forDark)
         val missing = packCatalog.filter { !File(packDir(), it.file).isFile }
-        val choices = packFiles().map { "pack:$it" } + plainWallpaper(forDark)
+        val choices = listOf("res:Noraini Lounge") + packFiles().map { "pack:$it" } + plainWallpaper(forDark)
         val get = if (missing.isEmpty()) emptyList() else listOf(
             Tile(getString(R.string.get_wallpaper_pack, packSize(missing)), icon = R.drawable.ms_photo_library, help = R.string.help_wallpaper_pack) {
                 downloadPack(missing) { if (it) refreshPackPage?.invoke() }
@@ -4534,6 +4536,7 @@ class MainActivity : Activity() {
                 // 1920 px wide comes out 120 for a row, 480 for the hero card
                 val small = BitmapFactory.Options().apply { inSampleSize = if (big) 4 else 16 }
                 when {
+                    choice == "res:Noraini Lounge" -> resources.openRawResource(R.raw.noraini_wallpaper).use { BitmapFactory.decodeStream(it, null, small) }
                     choice == Bing.CHOICE -> BitmapFactory.decodeFile(Bing.file(this@MainActivity).path, small)
                     choice == ShowsWall.CHOICE -> BitmapFactory.decodeFile(ShowsWall.file(this@MainActivity).path, small)
                     choice.startsWith("file:") -> BitmapFactory.decodeFile(File(wallpaperDir(), choice.removePrefix("file:")).path, small)
@@ -5067,7 +5070,7 @@ class MainActivity : Activity() {
         val restText = if (dark) 0.65f else 1f
         img.alpha = restLogo
         text?.alpha = restText
-        style(col, dp(8), card = true) { focused ->
+        style(col, dp(12), card = true) { focused ->
             text?.setActive(focused) // a name too wide for the tile scrolls while it is selected
             if (!dark) return@style
             img.animate().alpha(if (focused) 1f else restLogo).setDuration(160).start()

@@ -139,7 +139,7 @@
     <string name="settings_saved">Saved to:\n%1$s\n\nCopy this file off the TV before you uninstall Plume.</string>
     <string name="settings_load_warning">Load from:\n%1$s\n\nThis replaces supported settings. Missing settings return to their defaults. The PIN, media, and system settings stay unchanged.</string>
     <string name="settings_transfer_failed">Could not transfer settings. Check the file, its format, and available storage.</string>
-    <string name="plume_settings">Plume settings</string>
+    <string name="plume_settings">Noraini Lounge settings</string>
     <string name="enter_pin">Enter PIN</string>
     <string name="wrong_pin">Wrong PIN</string>
     <string name="choose_pin">Choose a PIN</string>
@@ -464,7 +464,7 @@
     <string name="media_next">Next</string>
     <string name="wall_in_use">In use</string>
     <string name="wall_my_photos">My Photos</string>
-    <string name="wall_collection">Plume Collection</string>
+    <string name="wall_collection">Noraini Lounge Collection</string>
     <string name="wall_automatic">Automatic</string>
     <string name="wall_edit_photos">Edit photos</string>
     <string name="wall_shuffle_now">Shuffle now</string>
